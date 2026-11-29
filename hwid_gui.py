@@ -198,7 +198,11 @@ class App:
             return
         try:
             applied = hwid_fill.fill(self.profile, click_buttons=click_buttons)
-            messagebox.showinfo("完成", f"已填充 {len(applied)} 个字段" + ("并触发应用。" if click_buttons else "。"))
+            messagebox.showinfo(
+                "完成",
+                f"已写入并回读确认 {len(applied)} 个字段。"
+                + ("已触发应用按钮。" if click_buttons else "未触发应用按钮。"),
+            )
         except Exception as exc:
             messagebox.showerror("填充失败", str(exc))
 
