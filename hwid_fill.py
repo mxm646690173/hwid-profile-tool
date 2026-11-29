@@ -96,10 +96,10 @@ def find_dialog(title_filter: str = DEFAULT_TITLE) -> int:
     return found[0]
 
 
-def _send_message(hwnd: int, msg: int, wparam: int, lparam) -> None:
+def _send_message(hwnd: int, msg: int, wparam: int, lparam: int = 0) -> None:
     user32.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT,
-                                    wintypes.WPARAM, wintypes.LPARAM]
-    user32.SendMessageW.restype = wintypes.LRESULT
+                                    wintypes.WPARAM, ctypes.c_ssize_t]
+    user32.SendMessageW.restype = ctypes.c_ssize_t
     user32.SendMessageW(hwnd, msg, wparam, lparam)
 
 
@@ -107,20 +107,20 @@ def _set_text(hwnd: int, control_id: int, value: str) -> None:
     ctl = user32.GetDlgItem(hwnd, control_id)
     if not ctl:
         raise FillError(f"控件不存在：{control_id}")
-    buffer = ctypes.c_wchar_p(value)
-    _send_message(ctl, WM_SETTEXT, 0, ctypes.cast(buffer, wintypes.LPARAM).value)
+    buffer = ctypes.create_unicode_buffer(value)
+    _send_message(ctl, WM_SETTEXT, 0, ctypes.addressof(buffer))
 
 
 def _click(hwnd: int, control_id: int) -> None:
     ctl = user32.GetDlgItem(hwnd, control_id)
     if ctl:
-        _send_message(ctl, BM_CLICK, 0, None)
+        _send_message(ctl, BM_CLICK, 0, 0)
 
 
 def _check(hwnd: int, control_id: int) -> None:
     ctl = user32.GetDlgItem(hwnd, control_id)
     if ctl:
-        _send_message(ctl, BM_SETCHECK, BST_CHECKED, None)
+        _send_message(ctl, BM_SETCHECK, BST_CHECKED, 0)
 
 
 def read_current(hwnd: int | None = None) -> dict[str, str]:
